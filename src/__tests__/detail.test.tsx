@@ -48,6 +48,7 @@ jest.mock('../store', () => {
     issues: [],
     addSession: jest.fn(),
     setOpenWater: jest.fn(),
+    setEbike: jest.fn(),
   };
   return { useTodayKey: () => '2026-11-06', useStore: () => store };
 });
@@ -93,6 +94,26 @@ test('a swim on a day with no swim planned can be corrected too (#14)', async ()
   expect(screen.getByText('Sea Swim')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Swim recorded in a pool. Tap to change.'));
   expect(store().setOpenWater).toHaveBeenCalledWith(13, true);
+});
+
+test('a ride can be marked as on an e-bike, and back (#16)', async () => {
+  await render(<DayScreen />);
+  expect(screen.getByText('Bike')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Ride on a normal bike. Tap to mark it as an e-bike ride.'));
+  expect(store().setEbike).toHaveBeenCalledWith(11, true);
+});
+
+test('an e-bike ride says it is left out of the race prediction', async () => {
+  const { activities } = store() as unknown as { activities: { id: number; ebike?: boolean }[] };
+  activities.find((a) => a.id === 11)!.ebike = true;
+  try {
+    await render(<DayScreen />);
+    expect(screen.getByText('E-bike')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Ride on an e-bike, left out of the race prediction. Tap to change to a normal bike.'));
+    expect(store().setEbike).toHaveBeenCalledWith(11, false);
+  } finally {
+    activities.find((a) => a.id === 11)!.ebike = undefined;
+  }
 });
 
 test('Today no longer has a new best card; bests are on the Records page of Stats', async () => {

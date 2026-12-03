@@ -70,7 +70,7 @@ function leg(sport: Sport, metres: number, speed: number | null, sessions: numbe
  * - Swim: the average of your three fastest swims over 1 km. Open water swims are used as they are; if there are none,
  *   pool swims are slowed by 10%.
  * - Bike: the average speed of your three longest rides (at least 15 km and 45 minutes). Hills move this a lot, since
- *   there is no power meter to say how hard you worked.
+ *   there is no power meter to say how hard you worked. Rides on an e-bike are left out: the motor did part of it.
  * - Run: the average pace of your three longest runs (at least 4 km), taken as the pace you can hold off the bike.
  * - Transitions are fixed at typical times.
  *
@@ -103,7 +103,7 @@ export function predictRace(activities: Activity[], todayKey: string, race: Race
   }
 
   // Bike
-  const rides = recent.filter((a) => a.sport === 'bike' && a.distanceM >= MIN_RIDE_M && a.movingS >= MIN_RIDE_S);
+  const rides = recent.filter((a) => a.sport === 'bike' && !a.ebike && a.distanceM >= MIN_RIDE_M && a.movingS >= MIN_RIDE_S);
   const topRides = best(rides, (a) => a.distanceM);
   const bike =
     rides.length === 0

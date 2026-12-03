@@ -165,3 +165,10 @@ describe('notes and the injury and illness log (#9)', () => {
     expect(actions.clearIssue).toHaveBeenCalledWith('cold', '2026-11-06');
   });
 });
+
+test('the coach sees which rides were on an e-bike', () => {
+  const data = coachData();
+  data.activities = data.activities.map((a) => (a.sport === 'bike' ? { ...a, ebike: true } : a));
+  const [ride] = JSON.parse(runTool('get_activities', { from: '2026-11-05', to: '2026-11-05' }, data).result);
+  expect(ride.ebike).toBe(true);
+});

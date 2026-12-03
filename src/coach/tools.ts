@@ -276,6 +276,7 @@ function activitySummary(a: Activity) {
     ...(a.elevationM > 0 ? { climbM: Math.round(a.elevationM) } : {}),
     ...(a.kcal ? { kcal: Math.round(a.kcal) } : {}),
     ...(a.sport === 'swim' && a.openWater !== undefined ? { openWater: a.openWater } : {}),
+    ...(a.sport === 'bike' && a.ebike ? { ebike: true } : {}),
   };
 }
 

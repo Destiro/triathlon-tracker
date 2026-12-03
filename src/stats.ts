@@ -200,7 +200,7 @@ const EFFICIENCY_MIN_SECONDS = 20 * 60;
 
 export function efficiency(activities: Activity[], sport: 'bike' | 'run'): EfficiencyPoint[] {
   return activities
-    .filter((a) => a.sport === sport && a.avgHr && a.avgSpeed > 0 && a.movingS >= EFFICIENCY_MIN_SECONDS)
+    .filter((a) => a.sport === sport && !a.ebike && a.avgHr && a.avgSpeed > 0 && a.movingS >= EFFICIENCY_MIN_SECONDS)
     .map((a) => ({ date: a.date, value: (a.avgSpeed * 60) / a.avgHr! }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -258,7 +258,8 @@ const best = (list: Activity[], score: (a: Activity) => number) =>
   list.reduce<Activity | undefined>((top, a) => (top === undefined || score(a) > score(top) ? a : top), undefined);
 
 const candidates = (activities: Activity[], sinceKey: string, c: (typeof CATEGORIES)[number]) =>
-  activities.filter((a) => a.date >= sinceKey && a.sport === c.sport && a.distanceM >= c.minM && a.movingS > 0);
+  // An e-bike ride isn't your effort alone, so it can't set a bike best.
+  activities.filter((a) => a.date >= sinceKey && a.sport === c.sport && !a.ebike && a.distanceM >= c.minM && a.movingS > 0);
 
 /** Longest and fastest efforts since `sinceKey`. */
 export function records(activities: Activity[], sinceKey: string): BestEffort[] {

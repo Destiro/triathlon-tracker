@@ -72,6 +72,16 @@ describe('efficiency and records', () => {
     // 6 km at 5:00 per km beats 10 km at 5:30 per km.
     expect(found['Fastest run pace (5 km+)']).toBe(1);
   });
+
+  it('leaves e-bike rides out of bike bests and efficiency (#16)', () => {
+    const rides = [
+      activity({ id: 4, sport: 'bike', date: '2026-10-21', distanceM: 40000, movingS: 5400, avgSpeed: 40000 / 5400, avgHr: 135, elevationM: 300 }),
+      activity({ id: 5, sport: 'bike', date: '2026-10-24', distanceM: 60000, movingS: 6000, avgSpeed: 10, avgHr: 120, elevationM: 900, ebike: true }),
+    ];
+    const found = Object.fromEntries(records(rides, '2026-10-19').map((r) => [r.label, r.activity.id]));
+    expect([found['Longest ride'], found['Fastest ride (20 km+)'], found['Most climbing']]).toEqual([4, 4, 4]);
+    expect(efficiency(rides, 'bike').map((p) => p.date)).toEqual(['2026-10-21']);
+  });
 });
 
 describe('upNext', () => {
