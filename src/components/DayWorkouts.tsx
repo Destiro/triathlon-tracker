@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Activity } from '../activities';
 import { fromKey } from '../dates';
 import { formatRunPace, formatSpeed, formatSwimPace } from '../format';
 import { sessionIdOf } from '../plan/edits';
@@ -83,17 +84,7 @@ export function DayWorkouts({ date }: { date: string }) {
             <Card key={a.id}>
               <View style={styles.titleRow}>
                 <Text style={[type.heading, { flex: 1 }]}>{a.name}</Text>
-                {a.sport === 'swim' && (
-                  <Pressable
-                    onPress={() => setOpenWater(a.id, !a.openWater)}
-                    style={styles.water}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Swim recorded in ${a.openWater ? 'open water' : 'a pool'}. Tap to change.`}
-                  >
-                    <MaterialCommunityIcons name="swap-horizontal" size={14} color={colors.accent} />
-                    <Text style={styles.waterText}>{a.openWater ? 'Open water' : 'Pool'}</Text>
-                  </Pressable>
-                )}
+                {a.sport === 'swim' && <WaterTag activity={a} onChange={setOpenWater} />}
               </View>
               <Text style={type.small}>{doneSummary(a)}</Text>
               <Text style={type.small}>
@@ -123,6 +114,8 @@ export function DayWorkouts({ date }: { date: string }) {
                   <Text style={type.body}>{a.name}</Text>
                   <Text style={type.small}>{doneSummary(a)}</Text>
                 </View>
+                {/* A swim on a day with no swim planned lands here, so it needs the same way to correct it. */}
+                {a.sport === 'swim' && <WaterTag activity={a} onChange={setOpenWater} />}
               </View>
               <NoteRow activity={a} />
             </Card>
@@ -144,6 +137,21 @@ export function DayWorkouts({ date }: { date: string }) {
         />
       )}
     </>
+  );
+}
+
+/** Pool or open water, tap to switch: the watch doesn't always know which it was. */
+function WaterTag({ activity: a, onChange }: { activity: Activity; onChange: (id: number, open: boolean) => void }) {
+  return (
+    <Pressable
+      onPress={() => onChange(a.id, !a.openWater)}
+      style={styles.water}
+      accessibilityRole="button"
+      accessibilityLabel={`Swim recorded in ${a.openWater ? 'open water' : 'a pool'}. Tap to change.`}
+    >
+      <MaterialCommunityIcons name="swap-horizontal" size={14} color={colors.accent} />
+      <Text style={styles.waterText}>{a.openWater ? 'Open water' : 'Pool'}</Text>
+    </Pressable>
   );
 }
 

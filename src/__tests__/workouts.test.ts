@@ -1,4 +1,4 @@
-import { describeSession, exerciseName, SessionData, summariseSession, WORKOUT_TYPES } from '../health/workouts';
+import { describeSession, exerciseName, isOpenWater, SessionData, sessionToActivity, summariseSession, WORKOUT_TYPES } from '../health/workouts';
 
 const appJson = require('../../app.json') as { expo: { android: { permissions?: string[] }; plugins: unknown[] } };
 
@@ -121,5 +121,29 @@ describe('workout permissions', () => {
     const types = WORKOUT_TYPES.map((t) => t.recordType);
     expect(new Set(types).size).toBe(types.length);
     for (const t of WORKOUT_TYPES) expect(t.permission).toMatch(/^android\.permission\.health\.READ_[A-Z0-9_]+$/);
+  });
+});
+
+describe('open water (#14)', () => {
+  const session = (exerciseType: number, route?: string | number) => ({ ...swim().session, exerciseType, ...(route !== undefined ? { exerciseRoute: { type: route } } : {}) });
+
+  it('is open water when Samsung says so, or when a "pool" swim has a GPS route', () => {
+    expect(isOpenWater(session(73))).toBe(true);
+    expect(isOpenWater(session(74, 'DATA'))).toBe(true);
+    // A route exists but reading it needs consent: still a route, so still open water.
+    expect(isOpenWater(session(74, 'CONSENT_REQUIRED'))).toBe(true);
+    expect(isOpenWater(session(74, 2))).toBe(true);
+  });
+
+  it('is a pool swim with no route, or when nothing is said about one', () => {
+    expect(isOpenWater(session(74, 'NO_DATA'))).toBe(false);
+    expect(isOpenWater(session(74, 1))).toBe(false);
+    expect(isOpenWater(session(74))).toBe(false);
+  });
+
+  it('a swim recorded as a pool swim but with a route is saved as open water', () => {
+    const a = sessionToActivity(swim({ session: session(74, 'CONSENT_REQUIRED') }));
+    expect(a?.openWater).toBe(true);
+    expect(sessionToActivity(swim())?.openWater).toBe(false);
   });
 });

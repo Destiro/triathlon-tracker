@@ -23,6 +23,8 @@ jest.mock('../store', () => {
   const settings = { planStart: '2026-10-19', raceDate: '2027-03-05', raceName: 'Ironman 70.3 New Zealand', maxHr: 190, restHr: 55 };
   const activities = [
     activity({ id: 12, sport: 'swim', date: '2026-11-06', name: 'Morning Swim', distanceM: 1450, movingS: 1880, openWater: false }),
+    // Sunday 22 November has no swim in the plan; this sea swim came through as a pool swim.
+    activity({ id: 13, sport: 'swim', date: '2026-11-22', name: 'Sea Swim', distanceM: 1200, movingS: 1700, openWater: false }),
     // Thursday: 60 min ride. At a max heart rate of 190, zone 2 starts at 114, zone 3 at 133 and zone 4 at 152.
     activity({ id: 11, sport: 'bike', date: '2026-11-05', name: 'Thursday Ride', distanceM: 32000, movingS: 3600, avgHr: 138, hr: { 120: 300, 140: 2400, 160: 900 } }),
     activity({ id: 10, sport: 'bike', date: '2026-10-25', name: 'Old Ride', distanceM: 30000, movingS: 5400 }),
@@ -82,6 +84,15 @@ test('a swim shows whether it was a pool or open water, and tapping corrects it'
   expect(screen.getByText('Pool')).toBeTruthy();
   await fireEvent.press(tag);
   expect(store().setOpenWater).toHaveBeenCalledWith(12, true);
+});
+
+test('a swim on a day with no swim planned can be corrected too (#14)', async () => {
+  mockDate = '2026-11-22';
+  await render(<DayScreen />);
+  expect(screen.getByText('Not in the plan')).toBeTruthy();
+  expect(screen.getByText('Sea Swim')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Swim recorded in a pool. Tap to change.'));
+  expect(store().setOpenWater).toHaveBeenCalledWith(13, true);
 });
 
 test('Today no longer has a new best card; bests are on the Records page of Stats', async () => {
