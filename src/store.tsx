@@ -40,6 +40,7 @@ interface Saved {
   edits: PlanEdits;
   /** Swims you have corrected to pool (false) or open water (true), by activity id. */
   waterOverrides?: Record<string, boolean>;
+  ebikeRides?: Record<string, boolean>;
   health?: HealthByDate;
   healthConnected?: boolean;
   lastHealthSync?: number | null;
@@ -70,6 +71,8 @@ interface Store {
   addSession: (input: NewSession) => void;
   /** Correct a swim that was called the wrong thing: pool (false) or open water (true). */
   setOpenWater: (activityId: number, open: boolean) => void;
+  /** Mark a ride as on an e-bike (true) or a normal bike (false). */
+  setEbike: (activityId: number, ebike: boolean) => void;
   removeSession: (sessionId: string, scope: 'one' | 'later') => void;
   activities: Activity[];
   activitiesByDate: Map<string, Activity[]>;
@@ -134,6 +137,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // As saved. `activities` below is the same with your pool / open water corrections applied.
   const [stored, setStored] = useState<Activity[]>([]);
   const [waterOverrides, setWaterOverrides] = useState<Record<string, boolean>>({});
+  const [ebikeRides, setEbikeRides] = useState<Record<string, boolean>>({});
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [workoutCursor, setWorkoutCursor] = useState<number | null>(null);
   const [readVersion, setReadVersion] = useState(READ_VERSION);
@@ -167,6 +171,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setSettings(loadSettings(saved.settings));
           setStored(saved.activities ?? []);
           setWaterOverrides(saved.waterOverrides ?? {});
+          setEbikeRides(saved.ebikeRides ?? {});
           setLastSync(saved.lastSync ?? null);
           // Workouts saved by an older reader are missing newer details, so start the next read from the beginning.
           const current = (saved.readVersion ?? 1) >= READ_VERSION;
@@ -199,6 +204,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       readVersion,
       edits,
       waterOverrides,
+      ebikeRides,
       health,
       healthConnected,
       lastHealthSync,
@@ -209,7 +215,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       weather: weatherData,
     };
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
-  }, [ready, settings, stored, lastSync, workoutCursor, readVersion, edits, waterOverrides, health, healthConnected, lastHealthSync, lastBackup, checklist, notes, issues, weatherData]);
+  }, [ready, settings, stored, lastSync, workoutCursor, readVersion, edits, waterOverrides, ebikeRides, health, healthConnected, lastHealthSync, lastBackup, checklist, notes, issues, weatherData]);
 
   // The workout read decides what to skip from what is saved at that moment, which the callback can't see as state.
   useEffect(() => {
@@ -228,11 +234,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
   const removeSessionById = useCallback((sessionId: string, scope: 'one' | 'later') => setEdits((e) => removeSession(e, sessionId, scope)), []);
   const activities = useMemo(
-    () => stored.map((a) => (a.sport === 'swim' && waterOverrides[a.id] !== undefined ? { ...a, openWater: waterOverrides[a.id] } : a)),
-    [stored, waterOverrides],
+    () =>
+      stored.map((a) =>
+        a.sport === 'swim' && waterOverrides[a.id] !== undefined
+          ? { ...a, openWater: waterOverrides[a.id] }
+          : a.sport === 'bike' && ebikeRides[a.id] !== undefined
+            ? { ...a, ebike: ebikeRides[a.id] }
+            : a,
+      ),
+    [stored, waterOverrides, ebikeRides],
   );
   const activitiesByDate = useMemo(() => byDate(activities), [activities]);
   const setOpenWater = useCallback((id: number, open: boolean) => setWaterOverrides((o) => ({ ...o, [id]: open })), []);
+  const setEbike = useCallback((id: number, ebike: boolean) => setEbikeRides((o) => ({ ...o, [id]: ebike })), []);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
 
@@ -401,7 +415,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCoachKey(null);
   }, []);
 
-  const backupData = (): BackupData => ({ settings, activities: stored, edits, waterOverrides, health, notes, issues });
+  const backupData = (): BackupData => ({ settings, activities: stored, edits, waterOverrides, ebikeRides, health, notes, issues });
 
   const exportBackup = async (): Promise<string> => {
     try {
@@ -424,6 +438,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setStored(restored.activities);
       setEdits(restored.edits);
       setWaterOverrides(restored.waterOverrides);
+      setEbikeRides(restored.ebikeRides);
       setHealth(restored.health);
       setNotes(restored.notes);
       setIssues(restored.issues);
@@ -443,6 +458,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     addSession,
     removeSession: removeSessionById,
     setOpenWater,
+    setEbike,
     activities,
     activitiesByDate,
     lastSync,

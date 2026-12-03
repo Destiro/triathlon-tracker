@@ -17,6 +17,8 @@ export interface BackupData {
   edits: PlanEdits;
   /** Swims corrected to pool (false) or open water (true), by activity id. */
   waterOverrides: Record<string, boolean>;
+  /** Rides marked as on an e-bike (true) or not (false), by activity id. Missing in backups made before e-bikes. */
+  ebikeRides: Record<string, boolean>;
   health: HealthByDate;
   /** Your notes on workouts, by workout id. */
   notes: Notes;
@@ -56,6 +58,7 @@ export function readBackup(text: string): { data: BackupData; exportedAt: string
       activities: Array.isArray(d.activities) ? d.activities.filter(isActivity) : [],
       edits: isObject(d.edits) ? { ...NO_EDITS, ...(d.edits as Partial<PlanEdits>) } : NO_EDITS,
       waterOverrides: isObject(d.waterOverrides) ? (d.waterOverrides as Record<string, boolean>) : {},
+      ebikeRides: isObject(d.ebikeRides) ? (d.ebikeRides as Record<string, boolean>) : {},
       health: isObject(d.health) ? (d.health as HealthByDate) : {},
       notes: readNotes(d.notes),
       issues: readIssues(d.issues),
@@ -74,6 +77,7 @@ export function restoreInto(current: BackupData, backup: BackupData): BackupData
     activities: mergeActivities(backup.activities, current.activities),
     edits: backup.edits,
     waterOverrides: { ...backup.waterOverrides, ...current.waterOverrides },
+    ebikeRides: { ...backup.ebikeRides, ...current.ebikeRides },
     health: mergeHealth(backup.health, current.health),
     notes: mergeNotes(current.notes, backup.notes),
     issues: mergeIssues(current.issues, backup.issues),

@@ -13,6 +13,7 @@ const data = (over: Partial<BackupData> = {}): BackupData => ({
   activities: [run, swim],
   edits: NO_EDITS,
   waterOverrides: { [swim.id]: true },
+  ebikeRides: { [today.id]: true },
   health: { '2026-10-21': { date: '2026-10-21', hrv: 60 } },
   notes: {},
   issues: [],
@@ -83,5 +84,20 @@ describe('restoring', () => {
     expect(restored.waterOverrides[swim.id]).toBe(false);
     expect(restored.edits.moves).toEqual({ 'w1-tue-run': '2026-10-22' });
     expect(restored.settings.maxHr).toBe(192);
+  });
+});
+
+describe('e-bike rides (#16)', () => {
+  it('are kept in a backup and read back; an older backup without them reads as none', () => {
+    const back = readBackup(makeBackup(data(), new Date('2026-11-20T08:00:00Z'))).data;
+    expect(back.ebikeRides).toEqual({ [today.id]: true });
+    const old = JSON.parse(makeBackup(data(), new Date('2026-11-20T08:00:00Z')));
+    delete old.data.ebikeRides;
+    expect(readBackup(JSON.stringify(old)).data.ebikeRides).toEqual({});
+  });
+
+  it("a restore adds the backup's marks, and the phone's own mark wins", () => {
+    const restored = restoreInto(data({ ebikeRides: { [today.id]: false } }), data({ ebikeRides: { [today.id]: true, 42: true } }));
+    expect(restored.ebikeRides).toEqual({ [today.id]: false, 42: true });
   });
 });

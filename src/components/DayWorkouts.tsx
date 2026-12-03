@@ -23,7 +23,7 @@ import { ZoneBars } from './ZoneBars';
  * and for any other day, so neither needs a screen of its own to open a workout.
  */
 export function DayWorkouts({ date }: { date: string }) {
-  const { schedule, activities, settings, activitiesByDate, moveWorkout, removeSession, setOpenWater } = useStore();
+  const { schedule, activities, settings, activitiesByDate, moveWorkout, removeSession, setOpenWater, setEbike } = useStore();
   const todayKey = useTodayKey();
   const [moving, setMoving] = useState<PlannedWorkout | null>(null);
   // Which workout is open, by its place in the day. Until one is tapped it is the first not yet done.
@@ -85,6 +85,7 @@ export function DayWorkouts({ date }: { date: string }) {
               <View style={styles.titleRow}>
                 <Text style={[type.heading, { flex: 1 }]}>{a.name}</Text>
                 {a.sport === 'swim' && <WaterTag activity={a} onChange={setOpenWater} />}
+                {a.sport === 'bike' && <BikeTag activity={a} onChange={setEbike} />}
               </View>
               <Text style={type.small}>{doneSummary(a)}</Text>
               <Text style={type.small}>
@@ -116,6 +117,7 @@ export function DayWorkouts({ date }: { date: string }) {
                 </View>
                 {/* A swim on a day with no swim planned lands here, so it needs the same way to correct it. */}
                 {a.sport === 'swim' && <WaterTag activity={a} onChange={setOpenWater} />}
+                {a.sport === 'bike' && <BikeTag activity={a} onChange={setEbike} />}
               </View>
               <NoteRow activity={a} />
             </Card>
@@ -151,6 +153,21 @@ function WaterTag({ activity: a, onChange }: { activity: Activity; onChange: (id
     >
       <MaterialCommunityIcons name="swap-horizontal" size={14} color={colors.accent} />
       <Text style={styles.waterText}>{a.openWater ? 'Open water' : 'Pool'}</Text>
+    </Pressable>
+  );
+}
+
+/** Bike or e-bike, tap to switch. An e-bike ride is left out of the race prediction and bike bests. */
+function BikeTag({ activity: a, onChange }: { activity: Activity; onChange: (id: number, ebike: boolean) => void }) {
+  return (
+    <Pressable
+      onPress={() => onChange(a.id, !a.ebike)}
+      style={styles.water}
+      accessibilityRole="button"
+      accessibilityLabel={a.ebike ? 'Ride on an e-bike, left out of the race prediction. Tap to change to a normal bike.' : 'Ride on a normal bike. Tap to mark it as an e-bike ride.'}
+    >
+      <MaterialCommunityIcons name={a.ebike ? 'lightning-bolt' : 'swap-horizontal'} size={14} color={colors.accent} />
+      <Text style={styles.waterText}>{a.ebike ? 'E-bike' : 'Bike'}</Text>
     </Pressable>
   );
 }

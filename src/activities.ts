@@ -26,6 +26,11 @@ export interface Activity {
   avgCadence?: number;
   /** Swims only: swum outdoors. You can correct it by hand. */
   openWater?: boolean;
+  /**
+   * Rides only: ridden on an electric bike, which you mark by hand. The motor does part of the work, so these rides
+   * are left out of the race prediction and of bike bests and efficiency, but still count as time on the bike.
+   */
+  ebike?: boolean;
   /** Seconds spent at each heart rate, by beats per minute. Empty when there was nothing to work it out from. */
   hr?: Record<number, number>;
   /** Where it came from. Missing on everything saved before the switch, which all came from Strava. */

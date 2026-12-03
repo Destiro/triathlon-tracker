@@ -99,4 +99,12 @@ describe('predictRace', () => {
     const lopsided = predictRace(sessions(4).filter((a) => a.sport !== 'run').concat(run()), TODAY, RACE);
     expect(lopsided.confidence).toBe('rough');
   });
+
+  it('leaves e-bike rides out of the bike leg, however long or fast (#16)', () => {
+    const ebike = ride({ distanceM: 80000, movingS: 9000, ebike: true }); // 32 km/h with a motor
+    const p = predictRace([...three(swim), ...three(ride), ebike, ...three(run)], TODAY, RACE);
+    expect(p.bike.seconds).toBeCloseTo(BIKE_S);
+    expect(p.bike.sessions).toBe(3);
+    expect(predictRace([ebike], TODAY, RACE).bike.seconds).toBeNull();
+  });
 });

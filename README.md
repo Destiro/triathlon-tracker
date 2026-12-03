@@ -33,7 +33,7 @@ hides a card behind another button (`docs/decisions/0008-scrolling-pages.md`).
   Ready?: the road through the plan phases, distance readiness and form on race day. Checklist. The
   prediction uses your last six weeks: the swim is the average of your three fastest swims over 1 km (pool swims
   are slowed 10% for open water; open water swims are used as they are), the bike is the average speed of your
-  three longest rides (15 km and 45 minutes or more), the run is the average pace of your three longest runs (4 km
+  three longest rides (15 km and 45 minutes or more, not on an e-bike), the run is the average pace of your three longest runs (4 km
   or more), and the transitions are fixed at 5 and 3 minutes. The range around it is 4%, 7% or 12% depending on
   how many recent sessions it has to go on. It knows nothing about race-day effort, the course or the weather, and
   hills skew the bike speed because there is no power meter. It reads slow early in the plan. All the numbers are
@@ -70,6 +70,8 @@ hides a card behind another button (`docs/decisions/0008-scrolling-pages.md`).
 - **Pool or open water**: Samsung Health records pool and open-water swims as different exercise types, and a swim
   with a GPS route counts as open water whatever its type (a pool has no use for GPS). Tap the tag on a swim to correct
   it, including a swim that isn't in the plan. Stats compares the pace of each.
+- **E-bike rides**: tap the Bike tag on a recorded ride to mark it as on an e-bike. It still counts as time on the bike,
+  but is left out of the race prediction, bike bests and bike efficiency, since the motor did part of the work.
 - **Personal bests**: a card on Today when a workout in the last two days beat your previous best, for example
   longest ride or fastest 5 km.
 - **Editing the plan**: on a day, move a workout to another day, or put it back. Add your own sessions, such as
