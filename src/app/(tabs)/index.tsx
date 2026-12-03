@@ -59,19 +59,19 @@ export default function TodayScreen() {
         </View>
 
         {healthConnected && (
-          <View style={styles.titleRow}>
-            <Text style={[type.small, { flex: 1 }, syncError ? styles.error : null]}>
-              {syncError ?? (syncing ? 'Reading Health Connect…' : lastSync ? `Synced ${formatAgo(lastSync)}` : 'Not synced yet')}
-            </Text>
-            <Pressable onPress={sync} disabled={syncing || healthSyncing} hitSlop={10} accessibilityRole="button" accessibilityLabel="Read Health Connect now">
-              <Text style={[styles.link, (syncing || healthSyncing) && { opacity: 0.5 }]}>Refresh</Text>
-            </Pressable>
-          </View>
+          // Refreshing is a pull down on the page; screen readers can't pull, so the status line does it for them.
+          <Text
+            style={[type.small, syncError ? styles.error : null]}
+            accessibilityActions={[{ name: 'activate', label: 'Read Health Connect now' }]}
+            onAccessibilityAction={() => void sync()}
+          >
+            {syncError ?? (syncing ? 'Reading Health Connect…' : lastSync ? `Synced ${formatAgo(lastSync)}. Pull down to refresh.` : 'Not synced yet. Pull down to refresh.')}
+          </Text>
         )}
 
       </View>
 
-      <ScrollBody>
+      <ScrollBody onRefresh={() => void sync()} refreshing={syncing || healthSyncing}>
         <IssueBanner />
 
         {!healthConnected && (
@@ -150,7 +150,6 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.sm, paddingBottom: spacing.sm },
-  link: { color: colors.accent, fontWeight: '700', fontSize: 13 },
   error: { color: colors.danger },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
   phase: { fontSize: 13, fontWeight: '600', color: colors.accent, flexShrink: 1 },
