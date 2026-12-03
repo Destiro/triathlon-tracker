@@ -2,7 +2,7 @@
  * Draws the Today and Race screens against a fake store, so a screen that crashes while drawing fails here
  * rather than on the phone. Friday 6 November 2026, week 3: the morning swim is in, the run is still to do.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import React from 'react';
 import TodayScreen from '../app/(tabs)/index';
@@ -99,7 +99,8 @@ test('Today is one page with no buttons to switch, and This week is the last car
   expect(screen.getByText('This week')).toBeTruthy();
   expect(screen.getByText(/of \d+ done|Nothing due yet/)).toBeTruthy();
   // The week card comes after today's workouts.
-  const page = JSON.stringify(screen.toJSON());
+  // The pull-to-refresh control is a React element in the page's props; leave it out of the text.
+  const page = JSON.stringify(screen.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value));
   expect(page.indexOf('This week')).toBeGreaterThan(page.indexOf('Foundation Run'));
 });
 
@@ -171,3 +172,14 @@ test('ticking a checklist item on Race passes its id to the store', async () => 
 });
 
 
+
+test('Today refreshes by pulling down, with no Refresh button, and says so', async () => {
+  const { useStore } = jest.requireMock('../store');
+  await render(<TodayScreen />);
+  expect(screen.queryByText('Refresh')).toBeNull();
+  expect(screen.getByText(/Synced .*Pull down to refresh./)).toBeTruthy();
+  const scroll = screen.getByTestId('scroll-body');
+  expect(scroll.props.refreshControl.props.refreshing).toBe(false);
+  await act(() => scroll.props.refreshControl.props.onRefresh());
+  expect(useStore().sync).toHaveBeenCalled();
+});

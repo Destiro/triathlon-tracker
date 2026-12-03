@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme';
 
@@ -12,8 +12,21 @@ export function useBottomInset(): number {
   return useContext(SafeAreaInsetsContext)?.bottom ?? 0;
 }
 
-/** A screen body that scrolls as one page. Pass bottomInset on screens that have no tab bar under them. */
-export function ScrollBody({ children, bottomInset }: { children: React.ReactNode; bottomInset?: boolean }) {
+/**
+ * A screen body that scrolls as one page. Pass bottomInset on screens that have no tab bar under them, and onRefresh
+ * to let a pull down from the top refresh it (with refreshing true while that runs).
+ */
+export function ScrollBody({
+  children,
+  bottomInset,
+  onRefresh,
+  refreshing = false,
+}: {
+  children: React.ReactNode;
+  bottomInset?: boolean;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}) {
   const bottom = useBottomInset();
   return (
     <ScrollView
@@ -21,6 +34,11 @@ export function ScrollBody({ children, bottomInset }: { children: React.ReactNod
       style={styles.body}
       contentContainerStyle={[styles.content, bottomInset && { paddingBottom: spacing.lg + bottom }]}
       keyboardShouldPersistTaps="handled"
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} tintColor={colors.accent} progressBackgroundColor={colors.surface} />
+        ) : undefined
+      }
     >
       {children}
     </ScrollView>

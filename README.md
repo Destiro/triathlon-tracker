@@ -24,7 +24,7 @@ hides a card behind another button (`docs/decisions/0008-scrolling-pages.md`).
 - **Today**: days to the race, then one page. It lists every workout for the day, one line each; the first one
   still to do is open, with its warm-up, main set and cool-down, what the watch recorded and a row to move it, and
   tapping another opens that one instead. On a rest day it points to the next workout. The This week card, last, has
-  the week strip and this week's swim, bike and run against the plan. Refresh reads Health Connect again.
+  the week strip and this week's swim, bike and run against the plan. Pull the page down to read Health Connect again.
 - **Plan**: a month calendar with its colour key under it. Each day has a dot per workout in its sport's colour, solid
   once done. Each week shows its planned hours, and finished weeks fade. Tap a day to see its workouts underneath, on
   the same scrolling page, or open it to move a
