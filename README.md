@@ -67,8 +67,9 @@ hides a card behind another button (`docs/decisions/0008-scrolling-pages.md`).
   which is free and needs no account or key; the app sends it only the latitude and longitude of the places you set, and
   keeps the answer for 3 hours. The sea forecast reaches about 8 days, the weather 16. Lakes have no sea data. Tides aren't
   available.
-- **Pool or open water**: Samsung Health records pool and open-water swims as different exercise types. Tap the tag
-  on a swim to correct it. Stats compares the pace of each.
+- **Pool or open water**: Samsung Health records pool and open-water swims as different exercise types, and a swim
+  with a GPS route counts as open water whatever its type (a pool has no use for GPS). Tap the tag on a swim to correct
+  it, including a swim that isn't in the plan. Stats compares the pace of each.
 - **Personal bests**: a card on Today when a workout in the last two days beat your previous best, for example
   longest ride or fastest 5 km.
 - **Editing the plan**: on a day, move a workout to another day, or put it back. Add your own sessions, such as

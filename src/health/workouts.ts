@@ -63,7 +63,15 @@ interface Origin {
 
 /** What Health Connect returned for one workout and the records that fall inside it. */
 export interface SessionData {
-  session: { startTime: string; endTime: string; exerciseType: number; title?: string; metadata?: Origin };
+  session: {
+    startTime: string;
+    endTime: string;
+    exerciseType: number;
+    title?: string;
+    metadata?: Origin;
+    /** Whether the workout has a GPS route. Only its type is read, so no route permission is needed. */
+    exerciseRoute?: { type?: string | number };
+  };
   distances: { distance: { inMeters: number } }[];
   heartRates: { samples: { time: string; beatsPerMinute: number }[] }[];
   speeds: { samples: { time: string; speed: { inMetersPerSecond: number } }[] }[];
@@ -101,7 +109,22 @@ export function localIso(msSinceEpoch: number): string {
 }
 
 /** Bump when the reader starts keeping something new, so workouts already saved are read again. */
-export const READ_VERSION = 2;
+// 3: open water is also told by a GPS route, so recent swims are read again.
+export const READ_VERSION = 3;
+
+// The library's types give the route result as a number, but the native side sends its name; accept both.
+const HAS_ROUTE = new Set<string | number>(['DATA', 'CONSENT_REQUIRED', 0, 2]);
+
+/**
+ * An open-water swim. Samsung Health has its own exercise type for one, but a swim started as a pool swim on the watch
+ * (or written by another app) comes through as a pool swim. A pool has no use for GPS, so a swim with a GPS route was
+ * in open water whatever its type says. "Consent required" still means a route exists; reading it isn't needed.
+ */
+export function isOpenWater(session: SessionData['session']): boolean {
+  if (session.exerciseType === 73) return true;
+  const route = session.exerciseRoute?.type;
+  return route !== undefined && HAS_ROUTE.has(route);
+}
 // Drift needs a long steady stretch: skip the warm-up, and don't try on anything under this.
 const DRIFT_WARMUP_S = 600;
 const DRIFT_MIN_S = 40 * 60;
@@ -170,7 +193,7 @@ export function sessionToActivity(data: SessionData): Activity | null {
     avgHr: heart.length ? Math.round(mean(heart.map((s) => s.beatsPerMinute)) * 10) / 10 : undefined,
     maxHr: heart.length ? Math.max(...heart.map((s) => s.beatsPerMinute)) : undefined,
     avgSpeed: movingS > 0 ? distanceM / movingS : 0,
-    ...(sport === 'swim' ? { openWater: session.exerciseType === 73 } : {}),
+    ...(sport === 'swim' ? { openWater: isOpenWater(session) } : {}),
     hr:
       heart.length >= MIN_SAMPLES_FOR_ZONES
         ? histogramFromStream(
